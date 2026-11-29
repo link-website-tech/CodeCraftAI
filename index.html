@@ -9,6 +9,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,500;0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Supabase: xác thực tài khoản và đồng bộ tiến độ học tập -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // Thay 2 giá trị bên dưới bằng thông tin trong Supabase Project Settings > API.
+        window.SUPABASE_CONFIG = {
+            url: "https://nzgalubkqpcysxazpzmr.supabase.co",
+            anonKey: "sb_publishable_L6sNvTjjIOTSh4my9LdjCg_sI5jhfr0"
+        };
+    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -234,6 +243,12 @@
                         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
                         <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
                     </svg>
+                </button>
+
+                <!-- Personal Account -->
+                <button id="account-open-btn" onclick="app.openAccountModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/25 bg-indigo-500/10 hover:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-semibold transition-all" title="Tài khoản và dữ liệu cá nhân">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+                    <span id="account-button-label">Tài khoản</span>
                 </button>
 
                 <!-- Theme Toggle Button -->
@@ -542,6 +557,48 @@
 
             </div>
         </main>
+    </div>
+
+    <!-- ACCOUNT MODAL: SIGN UP / SIGN IN / PERSONAL LEARNING DATA -->
+    <div id="account-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-2xl border border-slate-200 dark:border-zinc-700 bg-white dark:bg-obsidian-900 p-6 shadow-2xl animate-fade-up">
+            <div class="flex items-start justify-between gap-4 mb-5">
+                <div>
+                    <p class="text-[11px] font-heading font-bold uppercase tracking-widest text-indigo-500 mb-1">AI Web Craft</p>
+                    <h3 class="font-heading text-xl font-bold text-slate-900 dark:text-white">Không gian học tập cá nhân</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Lưu tiến độ, Gems, Streak và mã thực hành theo tài khoản.</p>
+                </div>
+                <button onclick="app.closeModal('account-modal')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-zinc-800" aria-label="Đóng">✕</button>
+            </div>
+
+            <div id="account-signed-in" class="hidden space-y-4">
+                <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
+                    <p class="text-xs text-emerald-600 dark:text-emerald-400 font-semibold mb-1">Đã đăng nhập</p>
+                    <p id="account-user-email" class="text-sm font-semibold text-slate-900 dark:text-white break-all"></p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-2">Dữ liệu học tập đang được đồng bộ với tài khoản này.</p>
+                </div>
+                <button onclick="app.syncNow()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold">Đồng bộ ngay</button>
+                <button onclick="app.signOut()" class="w-full py-2.5 rounded-xl border border-rose-500/30 text-rose-500 hover:bg-rose-500/10 text-sm font-semibold">Đăng xuất</button>
+            </div>
+
+            <div id="account-auth-form" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-obsidian-850">
+                    <button id="auth-tab-login" onclick="app.setAuthMode('login')" class="py-2 rounded-lg bg-white dark:bg-zinc-700 text-xs font-semibold shadow-sm">Đăng nhập</button>
+                    <button id="auth-tab-signup" onclick="app.setAuthMode('signup')" class="py-2 rounded-lg text-slate-500 text-xs font-semibold">Tạo tài khoản</button>
+                </div>
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Email</label>
+                <input id="account-email" type="email" autocomplete="email" placeholder="ban@email.com" class="w-full px-3 py-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-obsidian-850 text-sm outline-none focus:border-indigo-500">
+                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Mật khẩu</label>
+                <input id="account-password" type="password" autocomplete="current-password" minlength="8" placeholder="Tối thiểu 8 ký tự" class="w-full px-3 py-3 rounded-xl border border-slate-200 dark:border-zinc-700 bg-slate-50 dark:bg-obsidian-850 text-sm outline-none focus:border-indigo-500">
+                <p id="account-auth-message" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Tạo tài khoản để truy cập dữ liệu học tập cá nhân trên các thiết bị.</p>
+                <button id="account-submit-btn" onclick="app.submitAuth()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:opacity-90 text-white text-sm font-semibold">Đăng nhập</button>
+                <p class="text-[11px] text-slate-400 text-center">Mật khẩu được Supabase Auth quản lý; website không tự lưu mật khẩu.</p>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-200 dark:border-zinc-800 flex justify-between items-center gap-3">
+                <span id="account-sync-status" class="text-[11px] text-slate-400">Chế độ khách: lưu trên trình duyệt này</span>
+                <button onclick="app.closeModal('account-modal')" class="text-xs font-semibold text-slate-500 hover:text-indigo-500">Để sau</button>
+            </div>
+        </div>
     </div>
 
     <!-- Toast Notification Container -->
@@ -1534,7 +1591,12 @@
                 this.currentFilter = 'all';
                 this.searchQuery = '';
                 this.activeTab = 'all';
+                this.supabase = null;
+                this.user = null;
+                this.authMode = 'login';
+                this.syncTimer = null;
                 this.init();
+                this.initAccountSystem();
             }
 
             // Khởi tạo hoặc tải trạng thái bền vững từ localStorage
@@ -1569,6 +1631,174 @@
                 } catch (e) {
                     console.error('Lỗi lưu trạng thái:', e);
                 }
+                // Đồng bộ nền khi đã đăng nhập; không chặn thao tác học tập.
+                if (this.user && this.supabase) {
+                    clearTimeout(this.syncTimer);
+                    this.syncTimer = setTimeout(() => this.syncNow(false), 900);
+                }
+            }
+
+            async initAccountSystem() {
+                const cfg = window.SUPABASE_CONFIG || {};
+                const configured = cfg.url && cfg.anonKey &&
+                    !cfg.url.includes('YOUR_SUPABASE') && !cfg.anonKey.includes('YOUR_SUPABASE');
+                if (!configured || !window.supabase?.createClient) {
+                    document.getElementById('account-sync-status').textContent =
+                        'Chưa kết nối Supabase — dữ liệu hiện lưu trên trình duyệt này.';
+                    return;
+                }
+                try {
+                    this.supabase = window.supabase.createClient(cfg.url, cfg.anonKey);
+                    const { data: { session } } = await this.supabase.auth.getSession();
+                    if (session?.user) await this.acceptSession(session.user);
+                    this.supabase.auth.onAuthStateChange((_event, session) => {
+                        if (session?.user) this.acceptSession(session.user);
+                        else {
+                            this.user = null;
+                            this.updateAccountUI();
+                        }
+                    });
+                } catch (error) {
+                    console.error('Không thể khởi tạo tài khoản:', error);
+                    document.getElementById('account-sync-status').textContent = 'Không thể kết nối máy chủ tài khoản.';
+                }
+            }
+
+            async acceptSession(user) {
+                this.user = user;
+                this.updateAccountUI();
+                await this.loadCloudState();
+            }
+
+            updateAccountUI() {
+                const signedIn = !!this.user;
+                document.getElementById('account-button-label').textContent =
+                    signedIn ? (this.user.email || 'Tài khoản').split('@')[0] : 'Tài khoản';
+                document.getElementById('account-signed-in').classList.toggle('hidden', !signedIn);
+                document.getElementById('account-auth-form').classList.toggle('hidden', signedIn);
+                document.getElementById('account-user-email').textContent = this.user?.email || '';
+                document.getElementById('account-sync-status').textContent = signedIn
+                    ? 'Đã kết nối tài khoản — tự động đồng bộ'
+                    : (this.supabase ? 'Chưa đăng nhập — dữ liệu lưu cục bộ' : 'Chế độ khách: lưu trên trình duyệt này');
+            }
+
+            openAccountModal() {
+                this.updateAccountUI();
+                this.openModal('account-modal');
+            }
+
+            setAuthMode(mode) {
+                this.authMode = mode === 'signup' ? 'signup' : 'login';
+                const signup = this.authMode === 'signup';
+                document.getElementById('auth-tab-login').className = signup
+                    ? 'py-2 rounded-lg text-slate-500 text-xs font-semibold'
+                    : 'py-2 rounded-lg bg-white dark:bg-zinc-700 text-xs font-semibold shadow-sm';
+                document.getElementById('auth-tab-signup').className = signup
+                    ? 'py-2 rounded-lg bg-white dark:bg-zinc-700 text-xs font-semibold shadow-sm'
+                    : 'py-2 rounded-lg text-slate-500 text-xs font-semibold';
+                document.getElementById('account-submit-btn').textContent = signup ? 'Tạo tài khoản' : 'Đăng nhập';
+                document.getElementById('account-password').autocomplete = signup ? 'new-password' : 'current-password';
+                document.getElementById('account-auth-message').textContent = signup
+                    ? 'Dùng email của bạn và mật khẩu tối thiểu 8 ký tự để tạo không gian học tập riêng.'
+                    : 'Đăng nhập để tiếp tục bài học và khôi phục dữ liệu cá nhân đã đồng bộ.';
+            }
+
+            async submitAuth() {
+                if (!this.supabase) {
+                    this.showToast('Cần cấu hình Supabase trước khi tạo tài khoản trực tuyến. Xem hướng dẫn đi kèm.', 'error');
+                    return;
+                }
+                const email = document.getElementById('account-email').value.trim();
+                const password = document.getElementById('account-password').value;
+                const message = document.getElementById('account-auth-message');
+                const button = document.getElementById('account-submit-btn');
+                if (!email || password.length < 8) {
+                    message.textContent = 'Vui lòng nhập email hợp lệ và mật khẩu ít nhất 8 ký tự.';
+                    message.className = 'text-xs text-rose-500';
+                    return;
+                }
+                button.disabled = true;
+                button.textContent = 'Đang xử lý...';
+                try {
+                    const result = this.authMode === 'signup'
+                        ? await this.supabase.auth.signUp({ email, password })
+                        : await this.supabase.auth.signInWithPassword({ email, password });
+                    if (result.error) throw result.error;
+                    if (this.authMode === 'signup' && !result.data.session) {
+                        message.textContent = 'Tài khoản đã được tạo. Hãy mở email để xác nhận, sau đó đăng nhập.';
+                        message.className = 'text-xs text-emerald-600';
+                    } else {
+                        if (result.data.user) await this.acceptSession(result.data.user);
+                        this.showToast(this.authMode === 'signup' ? 'Tạo tài khoản thành công!' : 'Đăng nhập thành công!', 'success');
+                        this.closeModal('account-modal');
+                    }
+                } catch (error) {
+                    message.textContent = error.message || 'Không thể xác thực tài khoản.';
+                    message.className = 'text-xs text-rose-500';
+                } finally {
+                    button.disabled = false;
+                    button.textContent = this.authMode === 'signup' ? 'Tạo tài khoản' : 'Đăng nhập';
+                }
+            }
+
+            async loadCloudState() {
+                if (!this.user || !this.supabase) return;
+                const { data, error } = await this.supabase
+                    .from('user_progress').select('state').eq('user_id', this.user.id).maybeSingle();
+                if (error) {
+                    console.error('Lỗi tải dữ liệu cá nhân:', error);
+                    document.getElementById('account-sync-status').textContent = 'Lỗi tải dữ liệu — kiểm tra cấu hình Supabase.';
+                    return;
+                }
+                if (data?.state) {
+                    this.state = { ...this.state, ...data.state };
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+                    this.applyTheme();
+                    this.renderSidebar();
+                    this.selectLesson(this.state.currentLessonId || 1, false);
+                    this.updateGamificationUI();
+                    this.showToast('Đã tải dữ liệu học tập cá nhân.', 'success');
+                } else {
+                    // Lần đăng nhập đầu: đưa tiến độ hiện có trên máy lên tài khoản.
+                    await this.syncNow();
+                }
+                this.updateAccountUI();
+            }
+
+            async syncNow(showFeedback = true) {
+                if (!this.user || !this.supabase) return;
+                document.getElementById('account-sync-status').textContent = 'Đang đồng bộ...';
+                const { error } = await this.supabase.from('user_progress').upsert({
+                    user_id: this.user.id,
+                    state: this.state,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'user_id' });
+                if (error) {
+                    console.error('Lỗi đồng bộ dữ liệu:', error);
+                    document.getElementById('account-sync-status').textContent = 'Đồng bộ thất bại — thử lại sau.';
+                    if (showFeedback) this.showToast('Không thể đồng bộ. Hãy kiểm tra kết nối và cấu hình.', 'error');
+                } else {
+                    document.getElementById('account-sync-status').textContent = 'Đã đồng bộ dữ liệu cá nhân';
+                    if (showFeedback) this.showToast('Đồng bộ dữ liệu thành công.', 'success');
+                }
+            }
+
+            async signOut() {
+                if (!this.supabase) return;
+                const { error } = await this.supabase.auth.signOut();
+                if (error) {
+                    this.showToast(error.message, 'error');
+                    return;
+                }
+                this.user = null;
+                this.state = this.loadState();
+                this.applyTheme();
+                this.renderSidebar();
+                this.selectLesson(this.state.currentLessonId || 1, false);
+                this.updateGamificationUI();
+                this.updateAccountUI();
+                this.closeModal('account-modal');
+                this.showToast('Đã đăng xuất. Dữ liệu trên tài khoản vẫn được giữ nguyên.', 'info');
             }
 
             init() {
@@ -2127,6 +2357,7 @@
             confirmResetProgress() {
                 localStorage.removeItem(this.STORAGE_KEY);
                 this.state = this.loadState();
+                this.saveState();
                 this.closeModal('reset-modal');
                 this.applyTheme();
                 this.updateGamificationUI();
